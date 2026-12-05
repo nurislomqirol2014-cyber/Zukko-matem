@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zukko Matem — 1–5-sinf</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f0f7ff;
+      margin: 0;
+      padding: 20px;
+      color: #1e293b;
+    }
+    .box {
+      max-width: 650px;
+      margin: 30px auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 26px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0;
+      color: #1d4ed8;
+      font-size: 26px;
+    }
+    .badge {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .progress {
+      color: #475569;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+    h2 {
+      font-size: 20px;
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      margin: 9px 0;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .option-btn:hover {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .feedback {
+      margin-top: 14px;
+      font-weight: bold;
+      min-height: 24px;
+      font-size: 16px;
+    }
+    .next-btn, .restart-btn {
+      margin-top: 16px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 10px;
+      background: #2563eb;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .next-btn:hover, .restart-btn:hover {
+      background: #1d4ed8;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="header">
+      <h1>Zukko Matem</h1>
+      <span class="badge">1–5-sinf</span>
+    </div>
+    <p id="progress" class="progress">Savol 1 / 20 | Ball: 0</p>
+    <h2 id="question">Yuklanmoqda...</h2>
+    <div id="options"></div>
+    <div id="feedback" class="feedback"></div>
+    <button id="nextBtn" class="next-btn" style="display:none;">Keyingi savol</button>
+    <button id="restartBtn" class="restart-btn" style="display:none;" onclick="restartQuiz()">Qaytadan boshlash</button>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "1. Savatda 7 ta olma bor edi. Yana 6 ta qo'shildi. Jami nechta olma bo'ldi?", options: ["11", "13", "14", "12"], answer: 1 },
+      { q: "2. Daftar 18 varaqdan iborat edi. 9 varaq yozildi. Nechta toza varaq qoldi?", options: ["8", "10", "9", "7"], answer: 2 },
+      { q: "3. Eng katta bir xonali son bilan eng kichik ikki xonali sonning yig'indisini toping.", options: ["19", "20", "18", "11"], answer: 0 },
+      { q: "4. 45 soniga nechchini qo'shsak, 70 hosil bo'ladi?", options: ["35", "20", "25", "15"], answer: 2 },
+      { q: "5. Hisoblang: 6 × 4", options: ["24", "20", "28", "18"], answer: 0 },
+      { q: "6. 36 ta qalam 4 ta qutiga teng bo'lindi. Har bir qutida nechta qalam bor?", options: ["8", "6", "7", "9"], answer: 3 },
+      { q: "7. Amallar tartibiga ko'ra hisoblang: 15 + 3 × 2", options: ["36", "21", "18", "30"], answer: 1 },
+      { q: "8. 1 metr necha santimetrga teng?", options: ["10 sm", "1000 sm", "100 sm", "50 sm"], answer: 2 },
+      { q: "9. 1 soatda necha minut bor?", options: ["60 minut", "100 minut", "30 minut", "45 minut"], answer: 0 },
+      { q: "10. Kvadratning tomoni 5 sm bo'lsa, uning perimetri necha sm?", options: ["15 sm", "20 sm", "25 sm", "10 sm"], answer: 1 },
+      { q: "11. To'g'ri to'rtburchakning bo'yi 6 sm, eni 4 sm. Uning yuzini toping.", options: ["20 kv.sm", "10 kv.sm", "24 kv.sm", "12 kv.sm"], answer: 2 },
+      { q: "12. Tenglamani yeching: x + 14 = 32", options: ["18", "46", "22", "16"], answer: 0 },
+      { q: "13. Tenglamani yeching: 5 × x = 45", options: ["8", "7", "9", "6"], answer: 2 },
+      { q: "14. Tarvuz 8 teng bo'lakka bo'lindi. Botir 3 bo'lak yedi. U tarvuzning qanday qismini yedi?", options: ["3/5", "8/3", "3/8", "5/8"], answer: 2 },
+      { q: "15. 120 sonining yarmi nechaga teng?", options: ["50", "60", "40", "70"], answer: 1 },
+      { q: "16. Po'lat 45 km/soat tezlik bilan 2 soat yo'l yurdi. U qancha masofa bosib o'tgan?", options: ["90 km", "47 km", "80 km", "95 km"], answer: 0 },
+      { q: "17. 3 kg 400 g necha grammga teng?", options: ["340 g", "3040 g", "3400 g", "3004 g"], answer: 2 },
+      { q: "18. Hisoblang: (48 - 18) : 5 + 14", options: ["20", "18", "24", "16"], answer: 0 },
+      { q: "19. Uchburchakning tomonlari 4 sm, 5 sm va 6 sm. Perimetrini toping.", options: ["14 sm", "15 sm", "16 sm", "20 sm"], answer: 1 },
+      { q: "20. 250 ni 4 ga ko'paytirsak necha hosil bo'ladi?", options: ["800", "900", "1000", "1200"], answer: 2 }
+    ];
+
+    let index = 0;
+    let score = 0;
+    let answered = false;
+
+    const progressEl = document.getElementById("progress");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+
+    function renderQuestion() {
+      answered = false;
+      feedbackEl.textContent = "";
+      nextBtn.style.display = "none";
+      restartBtn.style.display = "none";
+      const item = questions[index];
+      progressEl.textContent = `Savol ${index + 1} / ${questions.length} | Ball: ${score}`;
+      questionEl.textContent = item.q;
+      optionsEl.innerHTML = "";
+
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(i, btn);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, btn) {
+      if (answered) return;
+      answered = true;
+      const correct = questions[index].answer;
+      if (selected === correct) {
+        score++;
+        btn.style.background = "#dcfce7";
+        btn.style.borderColor = "#16a34a";
+        feedbackEl.textContent = "To'g'ri! Barakalla!";
+        feedbackEl.style.color = "#15803d";
+      } else {
+        btn.style.background = "#fee2e2";
+        btn.style.borderColor = "#dc2626";
+        feedbackEl.textContent = `Xato. To'g'ri javob: ${questions[index].options[correct]}`;
+        feedbackEl.style.color = "#b91c1c";
+      }
+      progressEl.textContent = `Savol ${index + 1} / ${questions.length} | Ball: ${score}`;
+      nextBtn.style.display = "inline-block";
+      nextBtn.textContent = index === questions.length - 1 ? "Natijani ko'rish" : "Keyingi savol";
+    }
+
+    nextBtn.onclick = () => {
+      index++;
+      if (index < questions.length) {
+        renderQuestion();
+      } else {
+        progressEl.textContent = "Test yakunlandi!";
+        questionEl.textContent = `Siz ${questions.length} ta savoldan ${score} tasiga to'g'ri javob berdingiz!`;
+        optionsEl.innerHTML = "";
+        feedbackEl.textContent = score >= 16 ? "A'lo natija! Siz haqiqiy Zukko Matemsiz!" : "Yaxshi harakat! Yana bir bor mashq qilib ko'ring.";
+        feedbackEl.style.color = "#1d4ed8";
+        nextBtn.style.display = "none";
+        restartBtn.style.display = "inline-block";
+      }
+    };
+
+    function restartQuiz() {
+      index = 0;
+      score = 0;
+      renderQuestion();
+    }
+
+    renderQuestion();
+  </script>
+</body>
+</html>
